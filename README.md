@@ -1,104 +1,153 @@
-# Data-Extraction-and-NLP
+# Data Extraction & NLP-Based Text Analysis
 
-## Objective
+**A Python project that extracts article content from web URLs and calculates sentiment, readability, and text-based metrics.**
 
-The objective of this Project is to extract textual data articles from the given URL and perform text analysis to compute variables that are explained below. 
+[![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/)
+[![Pandas](https://img.shields.io/badge/Data%20Analysis-Pandas-150458?logo=pandas)](https://pandas.pydata.org/)
+[![NLTK](https://img.shields.io/badge/NLP-NLTK-green)](https://www.nltk.org/)
+[![BeautifulSoup](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-yellow)](https://www.crummy.com/software/BeautifulSoup/)
 
-## Data Extraction
-Input.xlsx
-For each of the articles, given in the input.xlsx file, extract the article text and save the extracted article in a text file with URL_ID as its file name.
-While extracting text, please make sure your program extracts only the article title and the article text. It should not extract the website header, footer, or anything other than the article text. 
+## Overview
 
-## Data Analysis
-For each of the extracted texts from the article, perform textual analysis and compute variables, given in the output structure excel file. You need to save the output in the exact order as given in the output structure file, “Output Data Structure.xlsx”
+This project automates the extraction and analysis of text from a collection of online articles. It uses Python to retrieve article titles and text from URLs, save the extracted content, and calculate a set of sentiment and readability metrics.
 
+The analysis combines dictionary-based sentiment scoring with text-processing techniques to produce structured, article-level results.
 
-## Variables
-The definition of each of the variables given in the “Text Analysis.docx” file.
+## Objectives
 
-Look for these variables in the analysis document (Text Analysis.docx):
-1. POSITIVE SCORE
-2. NEGATIVE SCORE
-3. POLARITY SCORE
-4. SUBJECTIVITY SCORE
-5. AVG SENTENCE LENGTH
-6. PERCENTAGE OF COMPLEX WORDS
-7. FOG INDEX
-8. AVG NUMBER OF WORDS PER SENTENCE
-9. COMPLEX WORD COUNT
-10. WORD COUNT
-11. SYLLABLE PER WORD
-12. PERSONAL PRONOUNS
-13. AVG WORD LENGTH
+- Extract article titles and textual content from a list of URLs.
+- Save extracted article content as individual text files.
+- Clean and tokenize text for analysis.
+- Calculate positive, negative, polarity, and subjectivity scores.
+- Measure readability and word-level characteristics.
+- Export the calculated metrics into a structured spreadsheet.
 
-## Text Analysis
-Objective of this section is to explain methodology adopted to perform text analysis to drive sentimental opinion, sentiment scores, readability, passive words, personal pronouns and etc.
+## Project Workflow
 
-### 1. Sentimental Analysis
-Sentimental analysis is the process of determining whether a piece of writing is positive, negative, or neutral. The below Algorithm is designed for use in Financial Texts. It consists of steps:
-#### 1.1 Cleaning using Stop Words Lists
-The Stop Words Lists (found in the folder StopWords) are used to clean the text so that Sentiment Analysis can be performed by excluding the words found in Stop Words List. 
-#### 1.2 Creating a dictionary of Positive and Negative words
-The Master Dictionary (found in the folder MasterDictionary) is used for creating a dictionary of Positive and Negative words. We add only those words in the dictionary if they are not found in the Stop Words Lists. 
-#### 1.3 Extracting Derived variables
-We convert the text into a list of tokens using the nltk tokenize module and use these tokens to calculate the 4 variables described below:
+### 1. Article extraction
 
-->**Positive Score:** This score is calculated by assigning the value of +1 for each word if found in the Positive Dictionary and then adding up all the values.
+- Read article identifiers and URLs from an input spreadsheet (`Input.xlsx`).
+- Send HTTP requests using `requests`.
+- Parse HTML content with BeautifulSoup.
+- Extract the page heading and paragraph text.
+- Save each article as a UTF-8 text file named using its `URL_ID`.
 
-->**Negative Score:** This score is calculated by assigning the value of -1 for each word if found in the Negative Dictionary and then adding up all the values. We multiply the score with -1 so that the score is a positive number.
+### 2. Text preprocessing
 
-->**Polarity Score:** This is the score that determines if a given text is positive or negative in nature. It is calculated by using the formula:    
-Polarity Score = (Positive Score – Negative Score)/ ((Positive Score + Negative Score) + 0.000001)
-Range is from -1 to +1
+- Tokenize text into words and sentences using NLTK.
+- Remove English stop words.
+- Prepare cleaned tokens for dictionary-based sentiment analysis.
 
-->**Subjectivity Score:** This is the score that determines if a given text is objective or subjective. It is calculated by using the formula: 
-Subjectivity Score = (Positive Score + Negative Score)/ ((Total Words after cleaning) + 0.000001)
-Range is from 0 to +1
+### 3. Sentiment analysis
 
-### 2. Analysis of Readability
-Analysis of Readability is calculated using the Gunning Fox index formula described below.    
-**Average Sentence Length** = the number of words / the number of sentences    
-**Percentage of Complex words** = the number of complex words / the number of words     
-**Fog Index** = 0.4 * (Average Sentence Length + Percentage of Complex words)
+The project loads positive and negative word lists from the `MasterDictionary` directory and calculates:
 
-### 3. Average Number of Words Per Sentence
-The formula for calculating is:  
-**Average Number of Words Per Sentence** = the total number of words / the total number of sentences
+| Metric | Description |
+|---|---|
+| Positive Score | Count of words matched in the positive dictionary. |
+| Negative Score | Count of words matched in the negative dictionary. |
+| Polarity Score | Indicates the overall positive or negative orientation of the text. |
+| Subjectivity Score | Estimates the proportion of sentiment-bearing words in the cleaned text. |
 
-### 4. Complex Word Count
-Complex words are words in the text that contain more than two syllables.
+The polarity calculation follows:
 
-### 5. Word Count
-We count the total cleaned words present in the text by 
-removing the stop words (using stopwords class of nltk package).
-removing any punctuations like ? ! , . from the word before counting.
+```text
+(Positive Score - Negative Score)
+---------------------------------
+(Positive Score + Negative Score) + 0.000001
+```
 
-### 6. Syllable Count Per Word
-We count the number of Syllables in each word of the text by counting the vowels present in each word. We also handle some exceptions like words ending with "es","ed" by not counting them as a syllable.
+### 4. Readability and text statistics
 
-### 7. Personal Pronouns
-To calculate Personal Pronouns mentioned in the text, we use regex to find the counts of the words - “I,” “we,” “my,” “ours,” and “us”. Special care is taken so that the country name US is not included in the list.
+The notebook also calculates:
 
-### 8. Average Word Length
-Average Word Length is calculated by the formula:  
-Sum of the total number of characters in each word/Total number of words
+- Average sentence length
+- Percentage of complex words
+- Fog Index
+- Complex word count
+- Word count
+- Average syllables per word
+- Personal pronoun count
+- Average word length
 
+Syllable counts are obtained using the `textstat` library.
 
-## Output Data Structure
-### Output Variables: 
-1. All input variables in “Input.xlsx”
-2. POSITIVE SCORE
-3. NEGATIVE SCORE
-4. POLARITY SCORE
-5. SUBJECTIVITY SCORE
-6. AVG SENTENCE LENGTH
-7. PERCENTAGE OF COMPLEX WORDS
-8. FOG INDEX
-9. AVG NUMBER OF WORDS PER SENTENCE
-10. COMPLEX WORD COUNT
-11. WORD COUNT
-12. SYLLABLE PER WORD
-13. PERSONAL PRONOUNS
-14. AVG WORD LENGTH
-15. Check out the output data structure spreadsheet for the format of your output, i.e. “Output Data Structure.xlsx”.
+### 5. Output generation
 
+The calculated metrics are combined with each article's `URL_ID` and URL and exported as an Excel file named `Output Data Structure.xlsx`.
+
+A previously generated result file, `final_output.xlsx.csv`, is also included in the repository.
+
+## Technology Stack
+
+| Tool / Library | Use |
+|---|---|
+| Python | Core programming language |
+| Pandas | Spreadsheet handling and tabular data |
+| Requests | Fetching article web pages |
+| BeautifulSoup | Parsing HTML and extracting article text |
+| NLTK | Tokenization and stop-word removal |
+| Textstat | Syllable and readability-related calculations |
+| Regular Expressions | Personal pronoun matching |
+| Google Colab / Jupyter | Notebook execution environment |
+
+## Repository Structure
+
+```text
+Data-Extraction-and-NLP/
+├── README.md
+├── Data_extraction.ipynb
+├── Instructions Documentation.pdf
+├── Objective.pdf
+├── Text Analysis.pdf
+├── final_output.xlsx.csv
+└── MasterDictionary/
+    ├── positive-words.txt
+    └── negative-words.txt
+```
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/21f3003095/Data-Extraction-and-NLP.git
+cd Data-Extraction-and-NLP
+```
+
+### 2. Install dependencies
+
+```bash
+pip install pandas requests beautifulsoup4 nltk textstat openpyxl
+```
+
+### 3. Prepare the input
+
+The notebook expects an `Input.xlsx` file containing at least these columns:
+
+- `URL_ID`
+- `URL`
+
+Place this input file in the notebook's working directory. It is an input to the workflow and is not currently included in the repository.
+
+### 4. Run the notebook
+
+Open `Data_extraction.ipynb` in Jupyter Notebook or Google Colab and run the cells in sequence. The notebook downloads the required NLTK resources and creates article text files before calculating the analysis metrics.
+
+## Project Documentation
+
+- [Project Objective](./Objective.pdf)
+- [Instructions Documentation](<./Instructions Documentation.pdf>)
+- [Text Analysis Methodology](<./Text Analysis.pdf>)
+- [Generated Results (CSV)](./final_output.xlsx.csv)
+- [Open the Jupyter Notebook](./Data_extraction.ipynb)
+
+## Notes
+
+- Article extraction depends on the structure and accessibility of each target website. Some sites may block automated requests or use page layouts that require custom parsing.
+- The input spreadsheet must be supplied separately before running the complete workflow.
+- The notebook is an implementation of the stated text-analysis workflow; metric values should be validated against the project specification before being used for formal decisions.
+
+## Author
+
+**Rishav Sagar** · [GitHub](https://github.com/21f3003095)
